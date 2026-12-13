@@ -188,7 +188,7 @@ PISA · Von OpenFlow zu P4 · Grenzen · Toolchain & Runtime · Programmierbare 
 - **P4 („OpenFlow 2.0“):** Das Programm definiert Parser, Tabellen und Aktionen — neue Protokolle werden mitprogrammiert
 - Damit wird die **Forwarding-/Data Plane** selbst programmierbar → „Deep Network Programmability“
 
-![h:330px](figures/5-pdp/fig-04.png)
+![h:250px](figures/5-pdp/fig-04.png)
 
 *Quelle: Bosshart et al.: „P4: Programming Protocol-Independent Packet Processors“, 2014*
 
@@ -199,14 +199,14 @@ PISA · Von OpenFlow zu P4 · Grenzen · Toolchain & Runtime · Programmierbare 
 <div class="columns">
 <div>
 
-![h:330px](figures/5-pdp/fig-06.png)
+![h:260px](figures/5-pdp/fig-06.png)
 
 **Bottom-up (bis OpenFlow):** Der fixed-function ASIC definiert über Treiber/Runtime-API, *wie* Pakete verarbeitet werden — unabhängig von den Netz-Anforderungen
 
 </div>
 <div>
 
-![h:390px](figures/5-pdp/fig-07.png)
+![h:320px](figures/5-pdp/fig-07.png)
 
 **Top-down (mit P4):** Wir definieren per P4-Programm, *was* das Netz-Element tun soll — Rückkopplung der Anforderungen auf das Programm
 
@@ -270,19 +270,17 @@ Unabhängig von Switch-Hardware/Hersteller; auch ein virtueller Switch ist ein T
 ## Grenzen: das Zeitbudget pro Paket
 
 - Wie flexibel (= klug) darf ein Netz-Element sein, wenn es schnell bleiben muss?
-- Minimale Frames sind der Worst Case: 64-Byte-Frame + Preamble/IFG ≈ 84 Byte „on the wire“
-- Daraus folgt das Zeitbudget zwischen zwei Paketen:
+- Worst Case: minimale Frames — 64-Byte-Frame + Preamble/IFG ≈ 84 Byte „on the wire“ → das ist das Zeitbudget zwischen zwei Paketen:
 
-![h:110px](figures/5-pdp/fig-09.png)
+![h:60px](figures/5-pdp/fig-09.png)
 
 | | 10 GbE | 100 GbE |
 |---|---|---|
 | Min. Frame (84 B) | 67,2 ns | 6,7 ns |
 | MTU 1500 | 1,23 µs | 123 ns |
 
-- Bei 1 GHz Takt bleiben **~67 Taktzyklen** pro Paket @10 GbE — und **~6,7** @100 GbE
+- 1 GHz Takt → **~67 Taktzyklen** pro Paket @10 GbE, nur **~6,7** @100 GbE
 - Konsequenz für die Sprache: **keine Schleifen, keine Zeiger, kein Floating Point**, nur begrenzte Lookups und Register
-- Bei einem 48-Port-ToR teilen sich die Pakete dieselbe Pipeline → entsprechend weniger Spielraum pro Port
 
 *Quelle: McKeown, Advanced Computer Networks, „Programmable Forwarding Planes“*
 
@@ -297,7 +295,7 @@ Unabhängig von Switch-Hardware/Hersteller; auch ein virtueller Switch ist ein T
 - **PISA** ist die dazu passende Referenzarchitektur, 2014 gemeinsam mit P4 vorgeschlagen (PSA 1.1: 11/2018)
 - PISA wird mit P4 programmiert → **P**rogramming **P**rotocol-**I**ndependent **P**acket **P**rocessors
 
-![h:320px](figures/5-pdp/fig-13.png)
+![h:240px](figures/5-pdp/fig-13.png)
 
 ---
 
@@ -307,7 +305,7 @@ Unabhängig von Switch-Hardware/Hersteller; auch ein virtueller Switch ist ein T
   Parser → Match-Action (z. B. Ethernet, IPv4, IPv6, ACL) → Replikation/Traffic-Management → Match-Action → Deparser
 - Ein eingehendes Paket ergibt genau **ein** Ergebnis: **drop** oder **forward** — plus das Egress-Paket
 
-![h:350px](figures/5-pdp/fig-14.png)
+![h:330px](figures/5-pdp/fig-14.png)
 
 ---
 
@@ -358,16 +356,16 @@ V1Switch(MyParser(), MyVerifyChecksum(), MyIngress(), MyEgress(),
 
 ## Toolchain, Runtime und Control Plane
 
-- **Compile-Time:** der P4-Compiler (`p4c`) erzeugt aus dem Programm die Artefakte für das Ziel (z. B. BMv2 oder ein ASIC)
-- **Kein** dynamisches Ändern des P4-Codes zur Laufzeit — nur der **Objekte**: Tabelleneinträge, Multicast-Gruppen, Mirror-Sessions
+- **Compile-Time:** der P4-Compiler (`p4c`) erzeugt die Artefakte für das Ziel (z. B. BMv2 oder ASIC)
+- **Kein** dynamisches Ändern des P4-Codes zur Laufzeit — nur der **Objekte**: Tabellen, Multicast-Gruppen, Mirror-Sessions
 - **P4Runtime** ist die API dafür (gRPC; nutzbar aus CLI, Python, C/C++, …)
-- Zusammenspiel: Control-Plane-App ⇄ P4Runtime ⇄ Tabellen/Externs/CPU-Port der Data Plane
+- Zusammenspiel: Control-Plane-App ⇄ P4Runtime ⇄ Tabellen/Externs/CPU-Port
 
-![h:320px](figures/5-pdp/copyright/fig-18.png)
+![h:170px](figures/5-pdp/copyright/fig-18.png)
 
 <div class="hands-on">
 
-💡 Im Praktikum: `simple_switch_CLI` zum Füllen der Tabellen und die Python-App mit P4Runtime — siehe Detaildeck und Lab L4 ([p4-guide](https://github.com/jafingerhut/p4-guide)).
+💡 Im Praktikum: `simple_switch_CLI` füllt die Tabellen, Python-App via P4Runtime — Detaildeck und Lab L4 ([p4-guide](https://github.com/jafingerhut/p4-guide)).
 
 </div>
 
@@ -426,8 +424,7 @@ mininet> h1 ping h2           # …funktioniert NICHT
 
 ## Beispiel 1: Repeater
 
-- Ein Repeater/Hub leitet Daten, die auf einem Port eingehen, auf **alle anderen** Ports weiter
-- Er muss **keine** Header kennen — wörtlich protokoll-unabhängig (arbeitet wie auf Layer 1)
+- Repeater/Hub: Daten vom Eingangsport gehen auf **alle anderen** Ports — **keine** Header nötig, wörtlich protokoll-unabhängig (Layer 1)
 - Topologie: H1 an Port 1, H2 an Port 2 → „H1 ping H2“ soll funktionieren
 
 ```p4
@@ -439,20 +436,19 @@ control MyIngress(inout headers hdr, inout metadata meta, inout standard_metadat
 }
 ```
 
-- `standard_metadata` ist der Kontext aus der Switch-Pipeline: `ingress_port` (Eingangsport), `egress_spec` (Zielport)
-- **Fazit:** zwei Zeilen im Boilerplate genügen für ein lauffähiges Netz-Element
-- Grenzen: dumm, keine Tabellen, kein Lernen, mehr als zwei Ports kaum sinnvoll abbildbar
+- `standard_metadata` ist der Kontext aus der Pipeline: `ingress_port` (Eingang), `egress_spec` (Zielport)
+- **Fazit:** zwei Zeilen genügen — aber dumm: keine Tabellen, kein Lernen, kaum mehr als zwei Ports
 
-![h:100px](figures/5-pdp/fig-28.png)
+![h:60px](figures/5-pdp/fig-28.png)
 
 ---
 
 ## Beispiel 2: L2-Switch
 
-- Ein Switch leitet Frames anhand der **Ziel-MAC-Adresse** weiter → der **Ethernet-Header muss geparst** und in einer **Tabelle** gematcht werden
+- Switch leitet anhand der **Ziel-MAC** → **Ethernet-Header parsen**, Match in **Tabelle**
 - `00:00:00:00:00:01` → Port 1, `00:00:00:00:00:02` → Port 2
-- Unbekannte Ziele und Broadcasts dürfen nicht verworfen werden → **Broadcast-Gruppe**
-- `extract(ethernet)` liest 48+48+16 Bit (14 Byte) vom Paketanfang; im Egress wird alles wieder `emit()`et, was geparst oder geändert wurde
+- Unbekannte Ziele/Broadcasts → **Broadcast-Gruppe**, nicht verwerfen
+- `extract(ethernet)` liest 14 Byte; im Egress wird alles wieder `emit()`et
 
 ```p4
 table dstMacAddr {
@@ -462,11 +458,11 @@ table dstMacAddr {
 }
 ```
 
-![h:130px](figures/5-pdp/fig-31.png)
+![h:40px](figures/5-pdp/fig-31.png)
 
 <div class="takeaway">
 
-**Fazit:** Aus zwei `if`-Zeilen wird eine Tabelle — ab hier ist das Verhalten **konfigurierbar statt hartcodiert**.
+**Fazit:** Aus zwei `if`-Zeilen wird eine Tabelle — **konfigurierbar statt hartcodiert**.
 
 </div>
 
@@ -488,17 +484,14 @@ RuntimeCmd: mc_node_associate 1 0
 <div class="columns">
 <div>
 
-**Warum das nötig ist**
-- Der P4-Code beschreibt nur die **Data-Plane-Logik**
-- Tabelleneinträge, Broadcast-Gruppen und Mirror-Sessions sind **Laufzeit-Objekte**
-- Ohne Einträge arbeitet der Switch nicht sinnvoll — alles wird geflutet
+**Warum das nötig ist** — Der P4-Code beschreibt nur die Logik; Tabellen, Multicast-Gruppen, Mirror-Sessions sind **Laufzeit-Objekte**. Ohne Einträge wird alles geflutet.
 
 </div>
 <div>
 
 <div class="hands-on">
 
-💡 Die vollständige CLI-Session steht im Detaildeck; im Lab L4 führen Sie sie selbst aus — [p4-guide](https://github.com/jafingerhut/p4-guide) hat die passenden Kommandos.
+💡 Vollständige CLI-Session im Detaildeck; im Lab L4 führen Sie sie selbst aus — [p4-guide](https://github.com/jafingerhut/p4-guide).
 
 </div>
 
@@ -525,26 +518,24 @@ RuntimeCmd: mc_node_associate 1 0
 <div>
 
 **Data Plane:** unbekannte Quell-MAC melden
-- Tabelle `srcMacAddr`: bei Treffer `NoAction`, sonst `learnSrcMacAddr()`
-- Die Aktion klont das Paket (I2E) und schickt es über den **CPU-Port** an die Control Plane
-- Ein **eigener CPU-Header** transportiert MAC-Adresse und Eingangsport — ein selbst erfundenes Protokoll
+- `srcMacAddr`: Treffer → `NoAction`, sonst `learnSrcMacAddr()` → Klone (I2E) an den **CPU-Port**
+- **Eigener CPU-Header** transportiert MAC + Eingangsport
 
 **Control Plane:** Tabelle füllen
-- Die Python-App lauscht am CPU-Port (`scapy`) und liest den CPU-Header
-- Sie trägt die MAC-Adresse per API ein: `table_add("dstMacAddr", "forward", [mac], [port])`
+- Python-App (`scapy`) liest den CPU-Header und trägt per API ein: `table_add("dstMacAddr", "forward", [mac], [port])`
 - Beim nächsten Paket ist der Pfad bekannt — ohne Fluten
 
 </div>
 <div>
 
-![h:290px](figures/5-pdp/fig-39.png)
+![h:210px](figures/5-pdp/fig-39.png)
 
 </div>
 </div>
 
 <div class="takeaway">
 
-**Fazit:** Die Data Plane entscheidet schnell, die Control Plane lernt langsam — genau diese Arbeitsteilung macht P4 möglich.
+**Fazit:** Die Data Plane entscheidet schnell, die Control Plane lernt langsam.
 
 </div>
 
@@ -603,12 +594,12 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 <div class="columns">
 <div>
 
-![h:290px](figures/5-pdp/copyright/fig-48.png)
+![h:240px](figures/5-pdp/copyright/fig-48.png)
 
 </div>
 <div>
 
-![h:290px](figures/5-pdp/copyright/fig-51.jpeg)
+![h:240px](figures/5-pdp/copyright/fig-51.jpeg)
 
 </div>
 </div>
@@ -622,9 +613,9 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 - Für echte Hardware wechselt man Architektur und Modell, nicht die Sprache:
   **V1Model → TNA** (Tofino Native Architecture), basierend auf **PSA** (Portable Switch Architecture)
 - Praktisch ändern sich der Architektur-Include, Namen von Variablen/Konstanten und der Pipeline-Aufbau
-- Im NOS läuft neben dem Laden des P4-Programms die Initialisierung der Hardware — heute über **SAI** (Switch Abstraction Interface) und **SONiC**
+- Im NOS läuft neben dem P4-Programm die Hardware-Initialisierung — heute über **SAI** (Switch Abstraction Interface) und **SONiC**
 
-![w:1050px](figures/5-pdp/copyright/fig-52.png)
+![w:880px](figures/5-pdp/copyright/fig-52.png)
 
 <div class="hands-on">
 
@@ -640,18 +631,17 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 <div>
 
 **Der Einschnitt**
-- Intel hat **Tofino abgekündigt**: PCN 827577-00, Last-Time-Buy **30.10.2024**, Auslieferung bis **28.02.2025**
-- Der bekannteste PISA-Switch ist nicht mehr beschaffbar
+- Intel hat **Tofino abgekündigt**: Last-Time-Buy **30.10.2024**, Auslieferung bis **28.02.2025** — nicht mehr beschaffbar
 
 **Was bleibt**
-- Die P4-**Toolchain** wurde von Intel quelloffen gestellt (`p4c`-Tofino-Backend, `open-p4studio`); **SONiC/SAI/P4Runtime** sind die produktiven Abstraktionen
+- P4-**Toolchain** von Intel quelloffen (`p4c`-Tofino-Backend, `open-p4studio`); **SONiC/SAI/P4Runtime** als produktive Abstraktionen
 
 </div>
 <div>
 
 **Wohin es geht**
 - Programmierbare Pipelines in anderem Silizium: **Xsight Labs X2**
-- **DPUs/IPUs** tragen die Idee weiter: AMD **Pensando** (P4-Pipeline), NVIDIA **BlueField**, Intel **IPU**
+- **DPUs/IPUs** tragen die Idee weiter: AMD **Pensando**, NVIDIA **BlueField**, Intel **IPU**
 - Lehre und Forschung: weiterhin **BMv2** (Software) und FPGAs
 
 </div>
@@ -732,7 +722,7 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 - 2014: erste **„Wedge“-Switch**-Designs als Open-Source-Hardware (Meta/Facebook)
 - Ausgangspunkt für Whitebox-Switches in Hyperscaler-Rechenzentren
 
-![h:220px](figures/5-pdp/copyright/fig-58.png)
+![h:170px](figures/5-pdp/copyright/fig-58.png)
 
 </div>
 <div>
@@ -761,9 +751,9 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 **Wege zu neuen Funktionen**
 - **Fixed-function ASIC:** neue Features nur mit der nächsten Chip-Generation
 - **Programmierbarer ASIC/NPU/FPGA:** Feature-Code wird unabhängig entwickelt und geladen
-- Beispiel: **Open/R** — Routing-Erweiterung für FBOSS (Meta, Arista, Juniper, Linux)
+- Beispiel: **Open/R** — Routing-Erweiterung für FBOSS (Meta, Arista, …)
 
-![h:240px](figures/5-pdp/copyright/fig-60.png)
+![h:165px](figures/5-pdp/copyright/fig-60.png)
 
 </div>
 <div>
@@ -772,7 +762,7 @@ Echte Hardware (TNA/PSA) · Status nach dem Tofino-Ausstieg · Forschung am NetL
 - Analogie: Computer : CPU = Netz-Element : **PISA**
 - Wie die CPU für das Rechnen wurde PISA die spezialisierte, aber programmierbare Basis für Paketverarbeitung
 
-![h:240px](figures/5-pdp/copyright/fig-61.png)
+![h:165px](figures/5-pdp/copyright/fig-61.png)
 
 </div>
 </div>
