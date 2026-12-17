@@ -1,13 +1,23 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
+let
+  # Chromium gibt es in nixpkgs nur für Linux – auf dem Mac nimmt marp das installierte Google Chrome
+  chrome =
+    if pkgs.stdenv.isDarwin then
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    else
+      "${pkgs.chromium}/bin/chromium";
+in
 {
-  # marp-cli aus nixpkgs (bewährt wie im KP-Devenv), Chromium für PDF/PNG-Rendering
-  packages = with pkgs; [
-    marp-cli
-    chromium
-    # Labs L5/L6: ring_allreduce.py und incast.sh-Auswertung (iperf3-JSON)
-    python3
-  ];
+  # marp-cli aus nixpkgs (bewährt wie im KP-Devenv), Chromium/Chrome für PDF/PNG-Rendering
+  packages =
+    with pkgs;
+    [
+      marp-cli
+      # Labs L5/L6: ring_allreduce.py und incast.sh-Auswertung (iperf3-JSON)
+      python3
+    ]
+    ++ lib.optional stdenv.isLinux chromium;
 
   # Node für Slidev (npx, siehe scripts.slidev)
   languages.javascript = {
@@ -16,8 +26,8 @@
   };
 
   env = {
-    # marp-cli nutzt Chromium über CHROME_PATH statt des gepuppeteerten Downloads
-    CHROME_PATH = "${pkgs.chromium}/bin/chromium";
+    # marp-cli nutzt Chromium/Chrome über CHROME_PATH statt des gepuppeteerten Downloads
+    CHROME_PATH = chrome;
     PUPPETEER_SKIP_DOWNLOAD = "true";
     PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true";
   };
